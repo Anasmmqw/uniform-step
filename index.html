@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Uniform Step | يونيفورم ستيب</title>
+<style>
+:root{--g:#3d4a1e;--bg:#f1efe9;--ink:#222}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 5vw;background:#e8e5dc;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.brand{font-weight:900;font-size:1.4rem;color:var(--g);letter-spacing:1px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{padding:6px 12px;border-radius:20px;color:var(--ink);text-decoration:none;font-size:.95rem;cursor:pointer}
+nav a.on,nav a:hover{background:var(--g);color:#fff}
+.hero{margin:18px 5vw 0;border-radius:6px;overflow:hidden}.hero img{width:100%;display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:28px 5vw}
+.card{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 1px 4px #0002}.card img{width:100%;display:block}
+.home{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:28px 5vw}
+.cat{cursor:pointer;border-radius:6px;overflow:hidden;position:relative}.cat img{width:100%;display:block;aspect-ratio:2.6/1;object-fit:cover}
+.home .cat:first-child{grid-column:span 2}
+footer{background:var(--g);color:#fff;padding:26px 5vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.cta{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:12px 28px;border-radius:30px;text-decoration:none;font-weight:700;z-index:6}
+@media(max-width:800px){.grid,.home{grid-template-columns:repeat(2,1fr)}}
+#dash{display:none;position:fixed;inset:0;background:#14180b;color:#eee;z-index:100;overflow:auto;padding:24px;direction:rtl}
+#dash.open{display:block}#dash h2{margin-top:0;color:#c9d98a}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.kpi div{background:#222a12;padding:16px;border-radius:8px}.kpi b{display:block;font-size:1.8rem;color:#c9d98a}
+table{width:100%;border-collapse:collapse;background:#222a12;border-radius:8px}td,th{padding:8px 12px;border-bottom:1px solid #3a4620;text-align:right}
+#dash button{background:#c9d98a;border:0;border-radius:6px;padding:8px 16px;margin:4px;font-weight:700;cursor:pointer}
+.bar{height:8px;background:#c9d98a;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+<div class="brand">UNIFORM STEP</div>
+<nav id="nav"></nav>
+<div>01013198600</div>
+</header>
+<main id="main"></main>
+<footer><b>UNIFORM STEP</b><span>اتصل بنا: 01013198600</span></footer>
+<a class="cta" href="tel:01013198600" id="cta">للتواصل 01013198600</a>
+
+<section id="dash">
+<button id="close">إغلاق ✕</button><button id="reset">تصفير البيانات</button><button id="export">تصدير JSON</button>
+<h2>لوحة التحكم</h2>
+<div class="kpi" id="kpi"></div>
+<h3>مشاهدات الأقسام</h3><table id="tbl"></table>
+<h3>آخر الأحداث</h3><table id="log"></table>
+</section>
+
+<script src="data1.js"></script>
+<script src="data2.js"></script>
+<script>
+const src=k=>"data:image/jpeg;base64,"+IMG[k];
+
+const CATS=[
+{id:1,name:"تيشيرتات بولو"},{id:2,name:"تيشيرتات راوند"},{id:3,name:"قمصان"},{id:4,name:"الكابات"},
+{id:5,name:"جواكيت الشيف"},{id:6,name:"الأفرول"},{id:7,name:"الفيستات"},{id:8,name:"البناطيل"}];
+const K="us_stats_v1";
+const load=()=>{try{return JSON.parse(localStorage.getItem(K))||{views:{},visits:0,calls:0,opens:0,log:[]}}catch(e){return{views:{},visits:0,calls:0,opens:0,log:[]}}};
+const save=s=>localStorage.setItem(K,JSON.stringify(s));
+function ev(t){const s=load();s.log.unshift([new Date().toLocaleString("ar-EG"),t]);s.log=s.log.slice(0,50);save(s);return s}
+function render(){
+  const id=parseInt(location.hash.slice(1))||0;
+  document.getElementById("nav").innerHTML='<a href="#" class="'+(!id?'on':'')+'">الرئيسية</a>'+CATS.map(c=>`<a href="#${c.id}" class="${c.id===id?'on':''}">${c.name}</a>`).join("");
+  const m=document.getElementById("main");
+  if(!id){m.innerHTML='<div class="home">'+CATS.map(c=>`<a class="cat" href="#${c.id}"><img src="${src('hero'+c.id)}" alt="${c.name}"></a>`).join("")+'</div>';return}
+  const c=CATS[id-1];
+  m.innerHTML=`<div class="hero"><img src="${src('hero'+id)}" alt="${c.name}"></div><div class="grid">`+
+   [1,2,3,4,5,6,7,8].map(n=>`<div class="card"><img loading="lazy" src="${src('p'+id+'-'+n)}" alt="${c.name} ${n}"></div>`).join("")+"</div>";
+  const s=load();s.views[id]=(s.views[id]||0)+1;s.log.unshift([new Date().toLocaleString("ar-EG"),"مشاهدة: "+c.name]);s.log=s.log.slice(0,50);save(s);
+  scrollTo(0,0);
+}
+addEventListener("hashchange",render);
+{const s=load();s.visits++;save(s)}
+render();
+document.getElementById("cta").addEventListener("click",()=>{const s=load();s.calls++;save(s)});
+
+/* hidden dashboard: 10 clicks on empty area */
+let n=0,timer;
+document.addEventListener("click",e=>{
+  if(document.getElementById("dash").classList.contains("open"))return;
+  if(e.target.closest("a,button,img,nav,.card,.cat,header,footer"))return;
+  n++;clearTimeout(timer);timer=setTimeout(()=>n=0,8000);
+  if(n>=10){n=0;openDash()}
+});
+function openDash(){
+  const s=load();s.opens++;save(s);
+  const tot=Object.values(s.views).reduce((a,b)=>a+b,0),mx=Math.max(1,...Object.values(s.views));
+  document.getElementById("kpi").innerHTML=`<div><b>${s.visits}</b>زيارات</div><div><b>${tot}</b>مشاهدات أقسام</div><div><b>${s.calls}</b>ضغطات للتواصل</div><div><b>${CATS.length*8}</b>منتج</div><div><b>${CATS.length}</b>قسم</div>`;
+  document.getElementById("tbl").innerHTML=CATS.map(c=>{const v=s.views[c.id]||0;return `<tr><td>${c.name}</td><td>${v}</td><td style="width:40%"><div class="bar" style="width:${v/mx*100}%"></div></td></tr>`}).join("");
+  document.getElementById("log").innerHTML=s.log.map(l=>`<tr><td>${l[0]}</td><td>${l[1]}</td></tr>`).join("")||"<tr><td>لا يوجد</td></tr>";
+  document.getElementById("dash").classList.add("open");
+}
+document.getElementById("close").onclick=()=>document.getElementById("dash").classList.remove("open");
+document.getElementById("reset").onclick=()=>{localStorage.removeItem(K);openDash()};
+document.getElementById("export").onclick=()=>{const b=new Blob([localStorage.getItem(K)||"{}"],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="stats.json";a.click()};
+</script>
+</body>
+</html>
